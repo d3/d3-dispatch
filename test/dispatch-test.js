@@ -204,6 +204,19 @@ it("dispatch(type).on(type, null) during a callback does not invoke the old call
   assert.strictEqual(c, 0);
 });
 
+it("dispatch.on removes multiple pending callbacks during a dispatch", () => {
+  const calls = [];
+  const d = dispatch("foo")
+      .on("foo.A", () => d.on("foo.B foo.C", null))
+      .on("foo.B", () => calls.push("B"))
+      .on("foo.C", () => calls.push("C"));
+  const copy = d.copy();
+  d.call("foo");
+  assert.deepStrictEqual(calls, []);
+  copy.on("foo.A", null).apply("foo");
+  assert.deepStrictEqual(calls, ["B", "C"]);
+});
+
 it("dispatch(type).on(type, f) during a callback does not invoke the old or the new callback", () => {
   let a = 0;
   let b = 0;

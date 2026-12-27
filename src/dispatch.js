@@ -1,4 +1,4 @@
-var noop = {value: () => {}};
+var noop = () => {};
 
 function dispatch() {
   for (var i = 0, n = arguments.length, _ = {}, t; i < n; ++i) {
@@ -48,7 +48,7 @@ Dispatch.prototype = dispatch.prototype = {
   },
   copy: function() {
     var copy = {}, _ = this._;
-    for (var t in _) copy[t] = _[t].slice();
+    for (var t in _) copy[t] = _[t].map(listener => ({...listener}));
     return new Dispatch(copy);
   },
   call: function(type, that) {
@@ -73,7 +73,8 @@ function get(type, name) {
 function set(type, name, callback) {
   for (var i = 0, n = type.length; i < n; ++i) {
     if (type[i].name === name) {
-      type[i] = noop, type = type.slice(0, i).concat(type.slice(i + 1));
+      // Older arrays may still be in use by an active dispatch.
+      type[i].value = noop, type = type.slice(0, i).concat(type.slice(i + 1));
       break;
     }
   }
